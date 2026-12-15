@@ -1,0 +1,44 @@
+﻿@* This is a Comment in File cshtml.*@
+@* To Write C# Code -> Must Start With '@'.*@
+
+@* Any Code In @{} Is a Code Of C#*@
+@{
+    string PageTitle = "Plans";
+    Console.WriteLine("");
+    List<int> Numbers = [1, 2, 3, 4, 5];
+    int Age = 15;
+}
+
+<!DOCTYPE html>
+<html>
+    <haed>
+
+    </haed>
+    <body>
+        <h1>@PageTitle</h1>
+        <p>Hello From Razor View </p>
+
+        @if (Age >= 18)
+        {
+            <h2>Adult</h2>   
+        }
+        else
+        {
+             <h2>Minor</h2>   
+        }
+
+        <ul>
+        @foreach (var num in Numbers)
+        {
+            <li>@num</li>
+        }
+        </ul>
+        
+        @*The Common Way*@
+        @*<a href="#">Home Page</a>*@
+
+        @*Tag Helpers [ASP ONlYYYY]*@
+        <a asp-controller="Home" asp-action="Index">Home Page</a>
+
+    </body>
+</html>
