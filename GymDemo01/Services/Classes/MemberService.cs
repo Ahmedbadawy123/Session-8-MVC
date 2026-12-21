@@ -1,5 +1,4 @@
 ﻿using AutoMapper;
-using AutoMapper.Execution;
 using GymDemo01.Entities;
 using GymSystemDemo.Repositories.Interfaces;
 using GymSystemDemo.Services.Interfaces;
@@ -9,19 +8,22 @@ namespace GymSystemDemo.Services.Classes
 {
     public class MemberService : IMemberService
     {
-        private readonly IGenericRepository<GymDemo01.Entities.Member> memberRepo;
+        private readonly IMemberRepository memberRepo;
         private readonly IMapper mapper;
         private readonly IGenericRepository<Membership> membershipRepo;
+        private readonly IAttachmentService attachmentService;
 
         // Inject MemberRepository From The Container
         // Inhect AutoMapper From The Container
-        public MemberService(IGenericRepository<GymDemo01.Entities.Member> memberRepo ,
+        public MemberService(IMemberRepository memberRepo ,
                              IMapper mapper , 
-                             IGenericRepository<Membership> membershipRepo)
+                             IGenericRepository<Membership> membershipRepo,
+                             IAttachmentService attachmentService)
         {
             this.memberRepo = memberRepo;
             this.mapper = mapper;
             this.membershipRepo = membershipRepo;
+            this.attachmentService = attachmentService;
         }
         public async Task<IEnumerable<MemberViewModel>> GetAllMembersAsync(CancellationToken ct = default)
         {
@@ -29,7 +31,6 @@ namespace GymSystemDemo.Services.Classes
 
             //AutoMapping [Automatic]
             var memberVM = mapper.Map<IEnumerable<MemberViewModel>>(members);
-
 
             return memberVM;
         }
@@ -63,10 +64,23 @@ namespace GymSystemDemo.Services.Classes
 
             // Create New Member
             // CreateMemberViewModel -> Member -> AutoMapping
-            var member = mapper.Map<GymDemo01.Entities.Member>(createMember);
-            
+
+           using var stream = createMember.PhotoFile.OpenReadStream();
+
+            var photo = await attachmentService.UploadAsync(stream, createMember.PhotoFile.FileName, "MembersPhoto");
+
+            // Upload Member Photo 
+
+
+            var member = mapper.Map<Member>(createMember);
+            member.Photo = photo; // For Photo
 
             var result = await memberRepo.AddAsync(member, ct) >0;
+
+            if (result == false)  // If Member Failed To Upload The Photo Delete The Photo From The Database
+            {
+                attachmentService.Delete(member.Photo, "MembersPhoto");
+            }
             return result;
         }
         public async Task<UpdateMemberViewModel> GetMemberToUpdateAsync(int id, CancellationToken ct = default)
@@ -109,9 +123,18 @@ namespace GymSystemDemo.Services.Classes
             var flag = await membershipRepo.AnyAsync(M => M.MemberId == id && M.EndDate > DateTime.Now , ct);
             if (flag) return false;
 
-            return await memberRepo.DeleteAsync(member, ct) > 0;
+            var result = await memberRepo.DeleteAsync(member, ct) > 0;
+            if (result && member.Photo is not null) // If There Is Photo
+            {
+                attachmentService.Delete(member.Photo, "MembersPhoto");
+            }
+            return result;
 
 
+        }
+        public async Task<string?> GetMemberPhotoAsync(int memberId, CancellationToken ct = default)
+        {
+            return await memberRepo.GetPhotoAsync(memberId, ct);
         }
     }
 }

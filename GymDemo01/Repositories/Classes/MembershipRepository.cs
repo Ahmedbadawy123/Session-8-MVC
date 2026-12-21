@@ -15,6 +15,21 @@ namespace GymSystemDemo.Repositories.Classes
             this.dbContext = dbContext;
         }
 
+        public async Task<IEnumerable<Membership>> GetAllMembershipsWithMemberAndPlanAsync(Expression<Func<Membership, bool>>? exp = null, CancellationToken ct = default)
+        {
+            // exp is Null -> There Is No Search 
+            return exp is null ?
+                await dbContext.Memberships.Include(M => M.Member).Include(p => p.Plan).ToListAsync(ct)
+                :
+                await dbContext.Memberships.Include(M => M.Member).Include(p => p.Plan).Where(exp).ToListAsync(ct);
+
+        }
+
+        public async Task<DateTime?> GetLatestEndDateAsync(int memberId, DateTime now, CancellationToken ct = default)
+        {
+            return await dbContext.Memberships.Where(M => M.MemberId == memberId && M.EndDate > now).MaxAsync(M => (DateTime?) M.EndDate , ct);
+        }
+
         // Get Database Connection
 
         //public async Task<bool> AnyAsync(Expression<Func<Membership, bool>> expression, CancellationToken ct = default)

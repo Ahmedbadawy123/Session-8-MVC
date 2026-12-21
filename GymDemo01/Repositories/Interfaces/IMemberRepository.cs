@@ -13,7 +13,6 @@ namespace GymSystemDemo.Repositories.Interfaces
         //Task<bool> CheckEmailPhoneAsync(Expression<Func<Member , bool>> exp , CancellationToken ct = default);
         //Task<Member?> GetFirstOrDefault(Expression<Func<Member, bool>> exp, CancellationToken ct = default);
 
-        public void DisplayMember();
-
+        Task<string?> GetPhotoAsync(int memberId, CancellationToken ct = default);
     }
 }

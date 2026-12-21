@@ -24,6 +24,14 @@ namespace GymSystemDemo.Repositories.Classes
         {
             return await dbContext.Set<TEntity>().AnyAsync(exp, ct);
         }
+
+        public async Task<int> CountAsync(Expression<Func<TEntity, bool>>? exp, CancellationToken ct = default)
+        {
+            return exp is null ? await dbContext.Set<TEntity>().CountAsync()
+                :
+                await dbContext.Set<TEntity>().CountAsync(exp, ct);
+        }
+
         public async Task<int> DeleteAsync(TEntity member, CancellationToken ct = default)
         {
             dbContext.Set<TEntity>().Remove(member);

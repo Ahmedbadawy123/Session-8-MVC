@@ -8,11 +8,11 @@ using System.Runtime.InteropServices;
 
 namespace GymSystemDemo.Repositories.Classes
 {
-    public class TrainerRepository : ITrainerRepository
+    public class TrainerRepository : GenericRepository<Trainer> , ITrainerRepository
     {
         private readonly GymDbContext dbContext;
 
-        public TrainerRepository(GymDbContext dbContext)
+        public TrainerRepository(GymDbContext dbContext) : base(dbContext)
         {
             this.dbContext = dbContext;
         }
