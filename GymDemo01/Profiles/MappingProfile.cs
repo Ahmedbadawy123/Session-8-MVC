@@ -1,7 +1,8 @@
 ﻿using AutoMapper;
-using AutoMapper.Execution;
-using GymSystemDemo.ViewModels.Member;
 using GymDemo01.Entities;
+using GymSystemDemo.ViewModels.Member;
+using GymSystemDemo.ViewModels.MembershipViewModels;
+using GymSystemDemo.ViewModels.Session;
 using GymSystemDemo.ViewModels.Trainer;
 namespace GymSystemDemo.Profiles
 {
@@ -11,14 +12,16 @@ namespace GymSystemDemo.Profiles
         {
             MemberMapping();
             TrainerMapping();
+            MembershipMapping();
+            SessionMapping();
         }
 
         private void MemberMapping()
         {
-            CreateMap<GymDemo01.Entities.Member, MemberViewModel>()
+            CreateMap<Member, MemberViewModel>()
                 .ForMember(D => D.Gender, opt => opt.MapFrom(S => S.Gender.ToString()));
 
-            CreateMap<CreateMemberViewModel, GymDemo01.Entities.Member>()
+            CreateMap<CreateMemberViewModel, Member>()
                 .ForMember(D => D.Address, opt => opt.MapFrom(src => new Address
                 {
                     BuildingNumber = src.BuildingNumber,
@@ -26,12 +29,12 @@ namespace GymSystemDemo.Profiles
                     Street = src.Street
                 }));
 
-            CreateMap<GymDemo01.Entities.Member, UpdateMemberViewModel>()
+            CreateMap<Member, UpdateMemberViewModel>()
                 .ForMember(D => D.BuildingNumber, opt => opt.MapFrom(S => S.Address.BuildingNumber))
                 .ForMember(D => D.City, opt => opt.MapFrom(S => S.Address.Country))
                 .ForMember(D => D.Street, opt => opt.MapFrom(S => S.Address.Street));
 
-            CreateMap<UpdateMemberViewModel, GymDemo01.Entities.Member>()
+            CreateMap<UpdateMemberViewModel, Member>()
                 .ForMember(D => D.Name, opt => opt.Ignore())
                 .AfterMap((S, D) =>
                 {
@@ -79,6 +82,27 @@ namespace GymSystemDemo.Profiles
                     D.Address.Street = S.Street;
                     D.UpdatedAt = DateTime.Now;
                 });
+        }
+
+        private void MembershipMapping()
+        {
+            CreateMap<Membership, MembershipViewModel>()
+                .ForMember(D => D.MemberName, opt => opt.MapFrom(S => S.Member.Name))
+                .ForMember(D => D.PlanName, opt => opt.MapFrom(S => S.Plan.Name));
+
+            CreateMap<Member, MemberSelectListViewModel>();
+            CreateMap<Plan, PlanSelectListViewModel>();
+
+        }
+
+        private void SessionMapping()
+        {
+            CreateMap<Session, SessionViewModel>()
+                 .ForMember(D => D.TrainerName, opt => opt.MapFrom(S => S.Trainer.Name));
+
+            CreateMap<CreateSessionViewModel, Session>();
+
+            CreateMap<Session, UpdateSessionViewModel>().ReverseMap();
         }
     }
 }

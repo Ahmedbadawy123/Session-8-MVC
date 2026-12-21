@@ -25,11 +25,13 @@ namespace GymDemo01
                 //options.UseSqlServer(builder.Configuration.GetSection("ConnectionStrings")["DefaultConnection"]);
                 //options.UseSqlServer(builder.Configuration["ConnectionStrings:DefaultConnection"]);
             }); // Add DbContext To The Applocation Container.
+           
             // Add Service IPlanRepository To Container [DI]
             builder.Services.AddScoped<IPlanRepository, PlanRepository>();
             builder.Services.AddScoped<IMembershipRepository, MembershipRepository>();
             builder.Services.AddScoped<IMemberRepository, MemberRepository>();
             builder.Services.AddScoped<ITrainerRepository, TrainerRepository>();
+            builder.Services.AddScoped(typeof(IGenericRepository<>) , typeof(GenericRepository<>));
 
 
 
@@ -37,11 +39,17 @@ namespace GymDemo01
             builder.Services.AddScoped<IPlanService, PlanService>();
             builder.Services.AddScoped<IMemberService, MemberService>();
             builder.Services.AddScoped<ITrainerService, TrainerService>();
+            builder.Services.AddScoped<IMembershipService, MembershipService>();
+            builder.Services.AddScoped<ISessionService, SessionService>();
+            builder.Services.AddScoped<IAttachmentService, AttachmentService>();
+            builder.Services.AddScoped<IAnalyticalService, AnalyticalService>();
+
+
+
             builder.Services.AddAutoMapper(o => 
             {
                 o.AddProfile(new MappingProfile()); // The Mapper Profile Class => MappingProfile => MemberMapping() in CTOR
             });
-            builder.Services.AddScoped(typeof(IGenericRepository<>) , typeof(GenericRepository<>));
 
 
             var app = builder.Build();

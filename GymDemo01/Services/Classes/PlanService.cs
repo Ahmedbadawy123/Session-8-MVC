@@ -17,7 +17,7 @@ namespace GymSystemDemo.Services.Classes
         }
         public async Task<IEnumerable<PlanViewModel>> GetAllPlanAsync(CancellationToken ct = default)
         {
-            var plans = await planRepo.GetAllAsync();
+            var plans = await planRepo.GetAllAsync(null);
 
             // Cast From Plan To PlanViewModel 
             var planVM = plans.Select(P => new PlanViewModel()
@@ -75,13 +75,12 @@ namespace GymSystemDemo.Services.Classes
             if (result > 0) return true; // Updated Successfully
             return false; // Failed To Update -> Else
 
-
         }
 
         public async Task<bool> ToggleActivationAsync(int id, CancellationToken ct = default)
         {
             // Get The Plan From Source [Database]
-            var plan = await planRepo.GetPlanByIdAsync(id);
+            var plan = await planRepo.GetPlanByIdAsync(id , ct);
             if (plan == null) return false; // Plan Not Found
             
             var HasMemberships = await membershipRepo

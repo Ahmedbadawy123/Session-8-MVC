@@ -7,7 +7,7 @@ using System.Linq.Expressions;
 
 namespace GymSystemDemo.Repositories.Classes
 {
-    public class MemberRepository : GenericRepository<Member> , IMemberRepository
+    public class MemberRepository : GenericRepository<Member>, IMemberRepository
     {
         private readonly GymDbContext dbContext;
 
@@ -17,10 +17,12 @@ namespace GymSystemDemo.Repositories.Classes
             this.dbContext = dbContext;
         }
 
-        public void DisplayMember()
+        public Task<string?> GetPhotoAsync(int memberId, CancellationToken ct = default)
         {
-            Console.WriteLine("Hello World!");
+            return dbContext.Members.AsNoTracking().Where(M => M.Id == memberId)
+                                                   .Select(M => M.Photo).FirstOrDefaultAsync(ct);
         }
+
 
         //public async Task<int> AddAsync(Member entity, CancellationToken ct = default)
         //{
